@@ -65,11 +65,11 @@
         Gui, ModManager_Menu: Add, Text, % " xp y+m w"B1_H " c"GUI_Text4 " +Center +Border gGUI_Handler vButton2" , 💾 D Mod 
         Gui, ModManager_Menu: Add, Text, % " xp y+ w"B1_H " c"GUI_Text4 " +Center +Border gGUI_Handler vButton3" , 💾 Texture 
     ;*** Links ***
-        Gui, ModManager_Menu: Add, Picture, % " xp y"MM_H*0.75 " w"B1_H " h-1 +Border +BackgroundTrans vDiscordGUI", % "HBITMAP:" ReadImages(CheckingFiles("File", False, "Base_Images.dll"), "DiscordLogo")
+        Gui, ModManager_Menu: Add, Picture, % " xp y"MM_H*0.6 " w"B1_H " h-1 +Border +BackgroundTrans vDiscordGUI", % "HBITMAP:" ReadImages(CheckingFiles("File", False, "Base_Images.dll"), "Discord1")
         funcObj := Func("Tray_links").Bind("Discord")
         GuiControl ModManager_Menu: +g, DiscordGUI, %funcObj%
         ;--------------------------------------------------
-        Gui, ModManager_Menu: Add, Picture, % "xp y+m w"B1_H " h-1 +Border +BackgroundTrans vGitHubGUI", % "HBITMAP:" ReadImages(CheckingFiles("File", False, "Base_Images.dll"), "GitHubLogo")
+        Gui, ModManager_Menu: Add, Picture, % "xp y+m w"B1_H " h-1 +Border +BackgroundTrans vGitHubGUI", % "HBITMAP:" ReadImages(CheckingFiles("File", False, "Base_Images.dll"), "GitHub1")
         funcObj := Func("Tray_links").Bind("GitHub")
         GuiControl ModManager_Menu: +g, GitHubGUI, %funcObj%
     ;*** End ***  
