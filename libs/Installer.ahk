@@ -183,12 +183,6 @@ ExitApp
     }
 
 ;;;;;;;;;; Functions ;;;;;;;;;;
-    fMouseClick(x, y, t = 25) {
-        fSetCursor(x, y)
-        lSleep(t)
-        fMouseInput("Left")
-    }
-
     SearchAndClick(nameKey, param, value, coords) {
         /*
             param = Wait

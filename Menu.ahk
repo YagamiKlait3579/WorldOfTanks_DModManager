@@ -32,8 +32,8 @@
     ;*** Info ***
         Gui, ModManager_Menu: Add, Text, % " x"MM_W*0.01 " y"MM_H*0.025 " w"MM_W*0.3 " c"GUI_Text2 " +Section +Right +HwndhText1" ,Последняя версия DMod: `
         Gui, ModManager_Menu: Add, Text, % " x+ yp w"MM_W*0.125 " c"GUI_Text3 " +Left +HwndhText2",` %vDModInServer%
-        T1_H := GuiLineWidth(hText1)
-        T2_H := GuiLineWidth(hText2)
+        T1_H := fGuiSize(hText1).w
+        T2_H := fGuiSize(hText2).w
         ;--------------------------------------------------
         Gui, ModManager_Menu: Add, Text, % " xs y+m w"T1_H " +Right c"GUI_Text2, Версия DMod в игре: `
         Gui, ModManager_Menu: Add, Text, % " x+ yp w"T2_H " +Left vvText2 c"GUI_Text3,` %vDModInGame%
@@ -46,22 +46,22 @@
         ;--------------------------------------------------
         Gui, ModManager_Menu: Add, Text, xs y+m +HwndhCB3,`   `n   `
         Gui, ModManager_Menu: Add, Checkbox, % " x+ yp +HwndhCB3_2 gGUI_Handler vCB3 -Tabstop Checked" CB3,`   `n   `
-        Gui, ModManager_Menu: Add, Text, % " x+ yp w"(T1_H + T2_H - GuiLineWidth(hCB3, hCB3_2)) " +Left c"GUI_Text2
+        Gui, ModManager_Menu: Add, Text, % " x+ yp w"(T1_H + T2_H - fGuiSize(hCB3, hCB3_2).w) " +Left c"GUI_Text2
         , Запускать проверку и установку модов при старте системы?
         ;--------------------------------------------------
         Gui, ModManager_Menu: Add, Text, xs y+ +HwndhCB1,`   
         Gui, ModManager_Menu: Add, Checkbox, % " x+ yp +HwndhCB1_2 gGUI_Handler vCB1 -Tabstop Checked" CB1,`
-        Gui, ModManager_Menu: Add, Text, % " x+ yp w"(T1_H + T2_H - GuiLineWidth(hCB1, hCB1_2)) " +Left c"GUI_Text2
+        Gui, ModManager_Menu: Add, Text, % " x+ yp w"(T1_H + T2_H - fGuiSize(hCB1, hCB1_2).w) " +Left c"GUI_Text2
         , Ставить дополнительные моды?
         ;--------------------------------------------------
         Gui, ModManager_Menu: Add, Text, xs y+ +HwndhCB2,`   
         Gui, ModManager_Menu: Add, Checkbox, % " x+ yp +HwndhCB2_2 gGUI_Handler vCB2 -Tabstop Checked" CB2,`
-        Gui, ModManager_Menu: Add, Text, % " x+ yp w"(T1_H - GuiLineWidth(hCB2, hCB2_2)) " +Left c"GUI_Text2
+        Gui, ModManager_Menu: Add, Text, % " x+ yp w"(T1_H - fGuiSize(hCB2, hCB2_2).w) " +Left c"GUI_Text2
         , Редактировать конфиги?
         Gui, ModManager_Menu: Add, Text, % " x+ yp w"T2_H " +Center c"GUI_Text4 " gGUI_Handler vConfigSettings", 🛠️ Настроить
         ;--------------------------------------------------
         Gui, ModManager_Menu: Add, Text, % " x"MM_W*0.825 " y"MM_H*0.025 " w"MM_W*0.15 " c"GUI_Text4 " +Center +Border +Section vButton1 gGUI_Handler +HwndhButton1" , Start
-        B1_H := GuiLineWidth(hButton1)
+        B1_H := fGuiSize(hButton1).w
         Gui, ModManager_Menu: Add, Text, % " xp y+m w"B1_H " c"GUI_Text4 " +Center +Border gGUI_Handler vButton2" , 💾 D Mod 
         Gui, ModManager_Menu: Add, Text, % " xp y+ w"B1_H " c"GUI_Text4 " +Center +Border gGUI_Handler vButton3" , 💾 Texture 
     ;*** Links ***
