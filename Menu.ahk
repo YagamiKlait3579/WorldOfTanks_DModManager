@@ -54,6 +54,11 @@
         Gui, ModManager_Menu: Add, Text, % " x+ yp w"(T1_H + T2_H - fGuiSize(hCB1, hCB1_2).w) " +Left c"GUI_Text2
         , Ставить дополнительные моды?
         ;--------------------------------------------------
+        Gui, ModManager_Menu: Add, Text, xs y+ +HwndhCB4,`   
+        Gui, ModManager_Menu: Add, Checkbox, % " x+ yp +HwndhCB4_2 gGUI_Handler vCB4 -Tabstop Checked" CB4,`
+        Gui, ModManager_Menu: Add, Text, % " x+ yp w"(T1_H + T2_H - fGuiSize(hCB4, hCB4_2).w) " +Left c"GUI_Text2
+        , Эмулировать фальшивую папку с игрой?
+        ;--------------------------------------------------
         Gui, ModManager_Menu: Add, Text, xs y+ +HwndhCB2,`   
         Gui, ModManager_Menu: Add, Checkbox, % " x+ yp +HwndhCB2_2 gGUI_Handler vCB2 -Tabstop Checked" CB2,`
         Gui, ModManager_Menu: Add, Text, % " x+ yp w"(T1_H - fGuiSize(hCB2, hCB2_2).w) " +Left c"GUI_Text2
@@ -185,6 +190,22 @@ Return
                 Gui, Submit, NoHide
                 ManageStartup(A_WorkingDir "\libs\Autorun.ahk", (CB3 ? "add" : "remove"), "DModManager_")
             }
+            case "CB4": {
+                Gui, Submit, NoHide
+                if (CB4 && (GameFolder = " Не указана"))  {
+                    GuiControl, ModManager_Menu:, CB4, 0
+                    CB4 := 0
+                    MsgBox, 16, World of Tanks : DMod manager, Папка с игрой не указана!
+                } else if (CB4) {
+                    if (!ManageFakeGameFolder("create")) {
+                        GuiControl, ModManager_Menu:, CB4, 0
+                        CB4 := 0
+                        MsgBox, 16, World of Tanks : DMod manager, Не удалось создать фальшивую папку с игрой.
+                    }
+                } else {
+                    ManageFakeGameFolder("delete")
+                }
+            }
             case "ConfigSettings" : {
                 local Editor := ProgramSearch("Visual Studio Code", "Notepad++")
                 Run, % """" (Editor ? Editor : "Notepad.exe") """ """ CheckingFiles("File", False, "ConfigEditor.ahk") """"
@@ -313,6 +334,7 @@ Return
         IniWrite, %GameFolder%, %FilePath%, Main Settings, GameFolder
         IniWrite, %CB1%, %FilePath%, Main Settings, CB1
         IniWrite, %CB2%, %FilePath%, Main Settings, CB2
+        IniWrite, %CB4%, %FilePath%, Main Settings, CB4
         IniWrite, %UserDownloadFolder%, %FilePath%, Main Settings, UserDownloadFolder
         IniWrite, Menu, %FilePath%, Installer, LaunchModifier
     }

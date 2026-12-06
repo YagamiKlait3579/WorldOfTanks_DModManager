@@ -57,10 +57,42 @@
         GameFolder := (!FileExist(aVar) ? " Не указана" : aVar)
         IniRead, CB1, %FilePath%, Main Settings, CB1, 0
         IniRead, CB2, %FilePath%, Main Settings, CB2, 0
+        IniRead, CB4, %FilePath%, Main Settings, CB4, 0
+        ManageFakeGameFolder(CB4 ? "create" : "delete")
         IniRead, UserDownloadFolder, %FilePath%, Main Settings, UserDownloadFolder, %A_Space%
         ;--------------------------------------------------
         IniRead, LaunchModifier, %FilePath%, Installer, LaunchModifier, Menu
     } 
+
+    ManageFakeGameFolder(action) {
+        global
+        local CopyFailed
+        local AdditionalModsFolder := A_WorkingDir "\Additional mods"
+        local TankiExe := AdditionalModsFolder "\Tanki.exe"
+        local VersionXml := AdditionalModsFolder "\version.xml"
+
+        if (action = "delete") {
+            FileDelete, %TankiExe%
+            FileDelete, %VersionXml%
+            return True
+        }
+        if (action != "create")
+            return False
+
+        if (GameFolder = " Не указана")
+            return False
+
+        local SourceTankiExe := GameFolder "\Tanki.exe"
+        local SourceVersionXml := GameFolder "\version.xml"
+        if (!FileExist(SourceTankiExe) || !FileExist(SourceVersionXml))
+            return False
+
+        ; Обновляем обе копии при каждом включении настройки и при загрузке параметров.
+        FileCopy, %SourceTankiExe%, %TankiExe%, 1
+        CopyFailed := ErrorLevel
+        FileCopy, %SourceVersionXml%, %VersionXml%, 1
+        return !(CopyFailed || ErrorLevel)
+    }
     
 ;;;;;;;;;; Checking versions ;;;;;;;;;; 
     CheckVersion(task = "All", GUI_report = "") {
@@ -80,10 +112,10 @@
         if (task = "All" || task = "Server") {
             GuiInGame("Edit", (GUI_report ? GUI_report : "CheckVersion"), {"id" : "StatusGUI", "Text" : "Проверка версии модов на сервере"})
             local versionVar, link, result, serverChecks := []
-            serverChecks[1] := { "url": "https://evilmod.ru/info_skyss.html"
+            serverChecks[1] := { "url": ["https://evilmod.ru/info_sky.html", "https://evilmod.ru/info_skys.html","https://evilmod.ru/info_skyss.html"]
                                , "versionVar": "vDModInServer" 
                                , "Link": "lDModInServer" }
-            serverChecks[2] := { "url": "https://evilmod.ru/downl_texture_mods.html"
+            serverChecks[2] := { "url": ["https://evilmod.ru/downl_texture_mods.html"]
                                , "versionVar": "vDModTextureInServer"
                                , "Link": "lDModTextureInServer" }                 
             for A_Loop, A_Key in serverChecks {
@@ -175,27 +207,30 @@
 
 ;;;;;;;;;; Internet ;;;;;;;;;; 
     CheckServerVersion(url) {
-        try {
-            whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
-            whr.Open("GET", url, true)
-            whr.Send()
-            whr.WaitForResponse()
+        for A_Loop, A_Key in url {
+            try {
+                whr := ComObjCreate("WinHttp.WinHttpRequest.5.1")
+                whr.Open("GET", A_Key, true)
+                whr.Send()
+                whr.WaitForResponse()
 
-            if (whr.Status = 200) {
-                html := whr.ResponseText
+                if (whr.Status = 200) {
+                    html := whr.ResponseText
 
-                ; Ищем ссылку перед фразой "Перейти к скачиванию"
-                if RegExMatch(html, "i)href=""([^""]+\.exe)""[^>]*>[^<]*Перейти к скачиванию", match) {
-                    actualLink := match1
+                    ; Ищем ссылку перед фразой "Перейти к скачиванию"
+                    if RegExMatch(html, "i)href=""([^""]+\.exe)""[^>]*>[^<]*Перейти к скачиванию", match) {
+                        actualLink := match1
 
-                    ; Извлекаем версию из ссылки
-                    if RegExMatch(actualLink, "v\.(\d+\.\d+)\.exe$", verMatch) {
-                        return { "Link" : actualLink, "Version" : "v." . verMatch1 }
-                    }
-                }   
+                        ; Извлекаем версию из ссылки
+                        if RegExMatch(actualLink, "v\.(\d+\.\d+)\.exe$", verMatch) {
+                            return { "Link" : actualLink, "Version" : "v." . verMatch1 }
+                        }
+                    }   
+                }
+            } catch e {
+                continue
+                ; Ошибка при получении страницы
             }
-        } catch e {
-            ; Ошибка при получении страницы
         }
         return ""
     }
